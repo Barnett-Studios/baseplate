@@ -1,6 +1,6 @@
 # Contributing to baseplate
 
-Thanks for your interest in baseplate — the shared support layer for the dotclaude agentic harness. It is one component of the
+Thanks for your interest in baseplate — the shared support crate for Barnett Studios' agentic harness. It is one component of the
 [Barnett Studios agentic-harness toolkit](https://github.com/Barnett-Studios). This guide
 covers setup, the quality bar every change has to clear, and the conventions that keep the
 project consistent.
