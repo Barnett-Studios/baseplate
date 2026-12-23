@@ -20,8 +20,8 @@ per-module; this README is updated with the map once the moves land, rather than
 them in advance.
 
 **A small, dependency-light crate of shared types and helpers, with two consumers.** Publicly,
-[attestr](https://github.com/Barnett-Studios/attestr) — the Verifier — pins `baseplate = "0.2"`;
-privately, dotclaude-core does the same. Nothing else in the family links it.
+[attestr](https://github.com/Barnett-Studios/attestr) — the Verifier — pins `baseplate = "0.4"`;
+privately, `conductr` does the same. Nothing else in the family links it.
 
 baseplate is deliberately *not* a tool with a behavioral contract of its own, and it is not the
 floor under the toolkit either — that is the claim [#4](https://github.com/Barnett-Studios/baseplate/issues/4)
@@ -122,9 +122,9 @@ inclusion in the work shall be dual-licensed as above, without any additional te
 
 Built by [Barnett Studios](https://barnett-studios.com/) — part of the agentic-harness toolkit.
 The one public crate that depends on baseplate is
-[attestr](https://github.com/Barnett-Studios/attestr): `baseplate = "0.2"` on every release from
-0.2.0 to 0.4.1, and 0.1.0 on this crate's former name, `dotclaude-support`. The other consumer is
-private. Every other published version of cxpak, commitward, cascadr and abproof declares no
+[attestr](https://github.com/Barnett-Studios/attestr): `baseplate = "0.4"` since 0.6.0,
+`"0.3"` in 0.5.0, `"0.2"` from 0.2.0 to 0.4.1, and 0.1.0 on this crate's former name,
+`dotclaude-support`. The other consumer is private. Every other published version of cxpak, commitward, cascadr and abproof declares no
 baseplate dependency (checked against the crates.io index, all versions, not just the latest), and
 cordon, slicr and corpus are not Rust crates. They are siblings in the toolkit; none of them links
 this one. A footer claiming otherwise is what

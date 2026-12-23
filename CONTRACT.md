@@ -98,19 +98,14 @@ Known re-pins, so the lockstep isn't rediscovered one broken build at a time:
 
 | repo | file | current pin |
 |---|---|---|
-| `attestr` | `Cargo.toml:50` | `baseplate = "0.3"` |
-| `conductr` (`conductr-core`) | `crates/conductr-core/Cargo.toml:26` | `baseplate = "0.3"` |
-| `dotgithub` (`qa/release-retest`) | `qa/release-retest/Cargo.toml:11` | `baseplate = "0.2"` — already behind `0.3.0`, independent of this release |
+| `attestr` | `Cargo.toml` | `baseplate = "0.4"` |
+| `conductr` (private) | — | `baseplate = "0.4"` |
+| `.github` | `qa/release-retest/Cargo.toml` | `baseplate = "0.2"` — behind, independent of this release |
 
-Two repos have an actual `ReviewDecision` struct literal that needs the new field added once
-they move to `baseplate = "0.4"` — not just `attestr`:
+Both `attestr` (in `src/reviewer.rs`) and `conductr` build `ReviewDecision` with struct literals,
+so a new field on that type breaks both until each literal sets it.
 
-| repo | literal sites |
-|---|---|
-| `attestr` | `src/reviewer.rs:480, :501, :511` |
-| `conductr` (`conductr-core`) | `crates/conductr-core/src/engine.rs:467, :525` (via the re-exported `baseplate::model`, as `crate::model::ReviewDecision`) |
-
-`dotgithub` (`qa/release-retest`) consumes the crate without constructing that type and only
+`.github` (`qa/release-retest`) consumes the crate without constructing that type and only
 needs the pin bumped to keep resolving a current `baseplate`.
 
 Also: a serialized `ReviewDecision` on `0.4` always carries an `"independence"` key that `0.3`
