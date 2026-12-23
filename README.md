@@ -41,9 +41,9 @@ baseplate is the one repo in the family with no architectural position of its ow
 dissolved into the components that actually use its contents — tracked in
 [#4](https://github.com/Barnett-Studios/baseplate/issues/4). It calls itself a substrate, but a
 115-byte library surface with two consumers whose largest file is a cxpak MCP client is a grab-bag,
-not a floor. A client belongs with its server; verification types belong with the verifier. It is
-deliberately *not* a tool with a behavioral contract of its own, and it is not the floor under the
-toolkit either — that is the claim #4 retracts.
+not a floor. A client belongs with its server; verification types belong with the verifier.
+baseplate is deliberately *not* a tool with a behavioral contract of its own, and it is not the floor
+under the toolkit either — that is the claim #4 retracts.
 
 **Nothing is archived and no published version is yanked.** Every release on crates.io stays
 available and anything depending on one keeps working. Destinations are still being decided
