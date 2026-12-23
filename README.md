@@ -6,31 +6,49 @@
 [![ghcr.io](https://img.shields.io/badge/ghcr.io-baseplate-blue?logo=docker)](https://github.com/Barnett-Studios/baseplate/pkgs/container/baseplate)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 
-**Status: Folding.** See the [component map](https://github.com/Barnett-Studios).
+**Status: Folding** ([why](#why-it-is-folding)). See the [component map](https://github.com/Barnett-Studios).
+
+**A small, dependency-light Rust crate of shared types and helpers, with two consumers.** In it:
+verification result types (kept / broken / partial / skipped), trace types, path resolution, YAML
+registry loading, Java-test detection, regex helpers and a client for the cxpak code-context server.
+Three of those (registry, Java-test, regex) are also a JSON-in, JSON-out CLI. Depend on it and use
+only the pieces you need.
+
+Publicly, [attestr](https://github.com/Barnett-Studios/attestr) — the Verifier — pins
+`baseplate = "0.4"`; privately, `conductr` does the same. Nothing else in the family links it.
+
+> Part of the Barnett Studios agentic-harness toolkit → cxpak · commitward · abproof · cascadr ·
+> cordon · slicr · corpus · attestr · **baseplate**
+
+## What it looks like
+
+A match is an answer, a pattern that does not compile is also an answer, and only a malformed
+request is an error:
+
+```console
+$ echo '{"pattern":"rm +-rf","content":"sudo rm -rf build"}' | baseplate patterns match
+{"schema_version":"1","status":"ok","body":{"compiles":true,"match_count":1,"matches":[{"start":5,"end":11,"text":"rm -rf"}]}}
+$ echo '{"pattern":"(unclosed","content":"x"}' | baseplate patterns match
+{"schema_version":"1","status":"ok","body":{"compiles":false,"error":"regex parse error:\n    (unclosed\n    ^\nerror: unclosed group","matches":[]}}
+$ echo '{}' | baseplate java-test analyze; echo "exit $?"
+{"schema_version":"1","status":"error","body":{"message":"invalid java-test request JSON: missing field `paths` at line 1 column 2"}}
+exit 1
+```
+
+## Why it is folding
 
 baseplate is the one repo in the family with no architectural position of its own, and it is being
 dissolved into the components that actually use its contents — tracked in
 [#4](https://github.com/Barnett-Studios/baseplate/issues/4). It calls itself a substrate, but a
 115-byte library surface with two consumers whose largest file is a cxpak MCP client is a grab-bag,
-not a floor. A client belongs with its server; verification types belong with the verifier.
+not a floor. A client belongs with its server; verification types belong with the verifier. It is
+deliberately *not* a tool with a behavioral contract of its own, and it is not the floor under the
+toolkit either — that is the claim #4 retracts.
 
 **Nothing is archived and no published version is yanked.** Every release on crates.io stays
 available and anything depending on one keeps working. Destinations are still being decided
 per-module; this README is updated with the map once the moves land, rather than announcing
 them in advance.
-
-**A small, dependency-light crate of shared types and helpers, with two consumers.** Publicly,
-[attestr](https://github.com/Barnett-Studios/attestr) — the Verifier — pins `baseplate = "0.4"`;
-privately, `conductr` does the same. Nothing else in the family links it.
-
-baseplate is deliberately *not* a tool with a behavioral contract of its own, and it is not the
-floor under the toolkit either — that is the claim [#4](https://github.com/Barnett-Studios/baseplate/issues/4)
-retracts. What is actually here: Promise-Theory verification value types, the trace/finding types
-that go with them, root/path resolution, a cxpak MCP client, YAML registry loading, and Java-test
-detection. Depend on it and use only the pieces you need.
-
-> Part of the Barnett Studios agentic-harness toolkit → cxpak · commitward · abproof · cascadr ·
-> cordon · slicr · corpus · attestr · **baseplate**
 
 ## What's inside
 
@@ -48,10 +66,10 @@ detection. Depend on it and use only the pieces you need.
 
 ```toml
 [dependencies]
-baseplate = "0.2"
+baseplate = "0.4"
 ```
 
-While it is Folding, `baseplate = "0.2"` keeps working exactly as it does today. No release is
+While it is Folding, published releases keep working exactly as they do today. No release is
 yanked and no API is removed without a version bump.
 
 ```rust
@@ -72,8 +90,7 @@ baseplate's dominant value is the shared **types** other crates compile against 
 no runtime surface and stays a compile-time crate dependency. But a subset of its modules have
 genuinely-invocable ops, and those ship as a self-contained CLI (a `cli` feature) packaged as a
 container image, so any harness can use them without linking the crate. Each op reads a JSON
-request on stdin and writes an [ADR-0052](https://github.com/Barnett-Studios/baseplate) envelope
-(`{schema_version, status, body}`) on stdout, network-free:
+request on stdin and writes a `{schema_version, status, body}` envelope on stdout, network-free:
 
 ```console
 $ echo '{"paths":["src/test/java/x/FooTest.java","src/main/java/x/Foo.java"]}' \

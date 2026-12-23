@@ -28,7 +28,8 @@ use serde_json::{json, Value};
 const USAGE: &str = "usage: baseplate <op>\n  java-test analyze   {paths}                      \
      -> per-path is_java_test\n  patterns  match     {pattern, content, case_insensitive?} -> \
      compiles + matches\n  registry  load      {registry_yaml, overrides_yaml?}      -> parsed \
-     summary\nreads a JSON request on stdin, writes an ADR-0052 response envelope on stdout.";
+     summary\nreads a JSON request on stdin, writes a \
+     {schema_version, status, body} envelope on stdout.";
 
 /// An `ok`-status ADR-0052 envelope wrapping a computed body.
 fn ok_envelope(body: Value) -> String {
