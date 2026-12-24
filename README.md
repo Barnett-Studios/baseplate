@@ -108,6 +108,8 @@ An uncompilable pattern or invalid registry is a *result* (`compiles: false` / `
 not a failure; only a malformed **request** yields `status: "error"` + a non-zero exit, so a
 consumer falls back to its in-process path rather than trusting an empty result.
 
+`baseplate --version` (or `-V`) prints `baseplate <version>` and exits 0.
+
 Only the `?`-marked fields are optional. Omitting any other is a malformed request — an absent
 `paths` would otherwise answer *none of them* and an absent `content` *not found*, for input that
 was never read. `overrides_yaml` is a **different schema** from `registry_yaml`: a top-level

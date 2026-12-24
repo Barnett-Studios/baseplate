@@ -18,7 +18,7 @@
 //! reads beyond a self-cleaning temp file for the (path-based) registry loader — safe under
 //! `docker run --network none`.
 
-use std::io::Read;
+use std::io::{Read, Write};
 use std::path::PathBuf;
 
 use baseplate::{java_test, patterns, registry};
@@ -29,7 +29,7 @@ const USAGE: &str = "usage: baseplate <op>\n  java-test analyze   {paths}       
      -> per-path is_java_test\n  patterns  match     {pattern, content, case_insensitive?} -> \
      compiles + matches\n  registry  load      {registry_yaml, overrides_yaml?}      -> parsed \
      summary\nreads a JSON request on stdin, writes a \
-     {schema_version, status, body} envelope on stdout.";
+     {schema_version, status, body} envelope on stdout.\n       baseplate --version | -V   (print the version)";
 
 /// An `ok`-status ADR-0052 envelope wrapping a computed body.
 fn ok_envelope(body: Value) -> String {
@@ -63,7 +63,6 @@ impl Drop for TempFile {
 /// The name carries a monotonic sequence rather than a hand-written per-op nonce: O_EXCL turns a
 /// name collision into a hard error, so two calls sharing a pid must not share a name.
 fn write_temp(content: &str, label: &str) -> Result<TempFile, String> {
-    use std::io::Write as _;
     static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let seq = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let path = std::env::temp_dir().join(format!(
@@ -251,6 +250,12 @@ fn main() {
         // op is a misuse → usage on stderr, exit 2.
         None => match args.get(1).map(String::as_str) {
             Some("--help") | Some("-h") | Some("help") => println!("{USAGE}"),
+            Some("--version") | Some("-V") => {
+                let _ = writeln!(
+                    std::io::stdout(),
+                    concat!("baseplate ", env!("CARGO_PKG_VERSION"))
+                );
+            }
             _ => {
                 eprintln!("{USAGE}");
                 std::process::exit(2);
